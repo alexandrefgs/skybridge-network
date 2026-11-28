@@ -39,6 +39,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/public/flights.page').then(m => m.FlightsPage)
   },
   {
+    path: 'status',
+    title: 'Status · SkyBridge',
+    loadComponent: () => import('./features/public/status.page').then(m => m.StatusPage)
+  },
+  {
     path: 'live',
     title: 'Live map · SkyBridge',
     loadComponent: () => import('./features/public/live.page').then(m => m.LivePage)

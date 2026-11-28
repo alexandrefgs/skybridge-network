@@ -11,6 +11,7 @@ using SkyBridge.Domain.Pilots;
 using SkyBridge.Domain.Pireps;
 using SkyBridge.Domain.Routes;
 using SkyBridge.Domain.Staff;
+using SkyBridge.Domain.Status;
 using SkyBridge.Infrastructure.Identity;
 
 namespace SkyBridge.Infrastructure.Persistence;
@@ -32,6 +33,8 @@ public class SkyBridgeDbContext(DbContextOptions<SkyBridgeDbContext> options)
     public DbSet<FlightPlan> FlightPlans => Set<FlightPlan>();
     public DbSet<PilotTransaction> PilotTransactions => Set<PilotTransaction>();
     public DbSet<StaffMember> StaffMembers => Set<StaffMember>();
+    public DbSet<StatusCheck> StatusChecks => Set<StatusCheck>();
+    public DbSet<StatusDay> StatusDays => Set<StatusDay>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

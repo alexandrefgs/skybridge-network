@@ -8,6 +8,8 @@ using SkyBridge.Application.Airlines;
 using SkyBridge.Application.Airports;
 using SkyBridge.Application.FlightPlans;
 using SkyBridge.Application.Public;
+using SkyBridge.Application.Status;
+using SkyBridge.Domain.Status;
 using Testcontainers.MsSql;
 
 namespace SkyBridge.IntegrationTests.Infrastructure;
@@ -38,6 +40,9 @@ public sealed class SkyBridgeApiFactory : WebApplicationFactory<Program>, IAsync
         builder.UseSetting("Site:DiscordUrl", "https://discord.gg/skybridge");
         builder.UseSetting("Site:InstagramUrl", "https://instagram.com/skybridge");
         builder.UseSetting("RateLimiting:AuthPermitPerMinute", "100000");
+        builder.UseSetting("Status:Enabled", "false");
+        builder.UseSetting("Status:Version", "test-version");
+        builder.UseSetting("Status:Region", "Test region");
 
         builder.ConfigureTestServices(services =>
         {
@@ -51,6 +56,9 @@ public sealed class SkyBridgeApiFactory : WebApplicationFactory<Program>, IAsync
             services.AddSingleton<IOnlineNetworks, FakeOnlineNetworks>();
             services.RemoveAll<ISimBriefClient>();
             services.AddSingleton<ISimBriefClient, FakeSimBriefClient>();
+            services.RemoveAll<IStatusProbe>();
+            foreach (var component in Enum.GetValues<StatusComponent>())
+                services.AddSingleton<IStatusProbe>(new FakeStatusProbe(component));
         });
     }
 

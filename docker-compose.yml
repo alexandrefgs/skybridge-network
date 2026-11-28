@@ -30,6 +30,8 @@ services:
       Seed__AdminPassword: ${ADMIN_PASSWORD}
       Maps__CartoApiKey: ${CARTO_API_KEY}
       DataProtection__KeysPath: /keys
+      Status__Version: ${GIT_SHA:-unknown}
+      Status__Region: "Campinas, BR"
     volumes:
       - keys:/keys
 
