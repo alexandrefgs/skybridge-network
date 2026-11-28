@@ -23,6 +23,8 @@ using SkyBridge.Application.Pireps;
 using SkyBridge.Application.Profile;
 using SkyBridge.Application.Public;
 using SkyBridge.Application.Staff;
+using SkyBridge.Application.Status;
+using SkyBridge.Domain.Status;
 using SkyBridge.Infrastructure.Airports;
 using SkyBridge.Infrastructure.Auth;
 using SkyBridge.Infrastructure.Identity;
@@ -35,11 +37,13 @@ using SkyBridge.Infrastructure.Pilots;
 using SkyBridge.Infrastructure.Profile;
 using SkyBridge.Infrastructure.Public;
 using SkyBridge.Infrastructure.Staff;
+using SkyBridge.Infrastructure.Status;
 
 namespace SkyBridge.Infrastructure;
 
 public static class DependencyInjection
 {
+    private const string StatusProbeClient = "status-probe";
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString("Default")
@@ -140,6 +144,16 @@ public static class DependencyInjection
         services.AddScoped<IStaffDirectory, StaffDirectory>();
         services.AddScoped<IAccountLifecycle, AccountLifecycle>();
         services.AddHostedService<AccountRetentionWorker>();
+        services.Configure<StatusOptions>(configuration.GetSection(StatusOptions.SectionName));
+        services.AddHttpClient(StatusProbeClient, client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddScoped<IStatusProbe, ApiProbe>();
+        services.AddScoped<IStatusProbe, DatabaseProbe>();
+        services.AddScoped<IStatusProbe>(sp => new HttpProbe(StatusComponent.Vatsim, sp.GetRequiredService<IHttpClientFactory>().CreateClient(StatusProbeClient), "https://data.vatsim.net/v3/vatsim-data.json"));
+        services.AddScoped<IStatusProbe>(sp => new HttpProbe(StatusComponent.Ivao, sp.GetRequiredService<IHttpClientFactory>().CreateClient(StatusProbeClient), "https://api.ivao.aero/v2/tracker/whazzup"));
+        services.AddScoped<IStatusProbe>(sp => new HttpProbe(StatusComponent.SimBrief, sp.GetRequiredService<IHttpClientFactory>().CreateClient(StatusProbeClient), "https://www.simbrief.com/"));
+        services.AddScoped<IStatusMonitor, StatusMonitor>();
+        services.AddScoped<IStatusQueries, StatusQueries>();
+        services.AddHostedService<StatusWorker>();
         services.AddHealthChecks().AddDbContextCheck<SkyBridgeDbContext>();
         return services;
     }

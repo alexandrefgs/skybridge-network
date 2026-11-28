@@ -1044,6 +1044,58 @@ namespace SkyBridge.Infrastructure.Persistence.Migrations
                     b.ToTable("StaffMembers");
                 });
 
+            modelBuilder.Entity("SkyBridge.Domain.Status.StatusCheck", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CheckedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Component")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ResponseMs")
+                        .HasColumnType("int");
+
+                    b.Property<int>("State")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CheckedAtUtc");
+
+                    b.ToTable("StatusChecks");
+                });
+
+            modelBuilder.Entity("SkyBridge.Domain.Status.StatusDay", b =>
+                {
+                    b.Property<int>("Component")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("AverageMs")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Checks")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Degraded")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Outages")
+                        .HasColumnType("int");
+
+                    b.HasKey("Component", "Date");
+
+                    b.ToTable("StatusDays");
+                });
+
             modelBuilder.Entity("SkyBridge.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")

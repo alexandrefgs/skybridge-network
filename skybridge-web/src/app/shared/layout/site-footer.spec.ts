@@ -28,6 +28,7 @@ describe('SiteFooter', () => {
 
     expect(query('footer-regulations').getAttribute('href')).toBe('/regulations');
     expect(query('footer-privacy').getAttribute('href')).toBe('/privacy');
+    expect(query('footer-status').getAttribute('href')).toBe('/status');
   });
 
   it('goes back to the top', async () => {
